@@ -3,6 +3,8 @@ name: Continuous Integration and Deployment
 on:
   push:
     branches: [main]
+  # Allows a manual re-deploy from the Actions tab (e.g. after a GitHub outage).
+  workflow_dispatch:
 
 jobs:
   laravel-deploy:
