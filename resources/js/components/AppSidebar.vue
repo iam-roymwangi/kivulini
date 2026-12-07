@@ -11,6 +11,7 @@ import {
     Star,
     Package,
     Ticket,
+    Bell,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -34,6 +35,7 @@ import {
 import { index as adminGalleryIndex } from '@/routes/admin/gallery';
 import { index as adminMerchandiseIndex } from '@/routes/admin/merchandise';
 import { index as adminOrdersIndex } from '@/routes/admin/orders';
+import { edit as adminNotificationsEdit } from '@/routes/admin/notifications';
 import { index as adminReviewsIndex } from '@/routes/admin/reviews';
 import type { NavItem } from '@/types';
 
@@ -77,6 +79,11 @@ const mainNavItems: NavItem[] = [
         title: 'Reviews',
         href: adminReviewsIndex.url(),
         icon: Star,
+    },
+    {
+        title: 'Notification Emails',
+        href: adminNotificationsEdit.url(),
+        icon: Bell,
     },
 ];
 

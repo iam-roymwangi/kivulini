@@ -58,7 +58,8 @@ const totalSteps = computed(() => steps.value.length);
 const isWaiting = ref(false);
 const isConfirmed = ref(false);
 const confirmedReference = ref('');
-const confirmedBookingId = ref(0);
+const confirmedPassUrl = ref('');
+const confirmedCancelUrl = ref('');
 const paymentId = ref('');
 const paymentError = ref('');
 
@@ -101,9 +102,10 @@ function goBack() {
     }
 }
 
-function handleInitiated(payload: { reference: string; bookingId: number; paymentId: string }) {
+function handleInitiated(payload: { reference: string; paymentId: string; passUrl: string; cancelUrl: string }) {
     confirmedReference.value = payload.reference;
-    confirmedBookingId.value = payload.bookingId;
+    confirmedPassUrl.value = payload.passUrl;
+    confirmedCancelUrl.value = payload.cancelUrl;
     paymentId.value = payload.paymentId;
     paymentError.value = '';
     isWaiting.value = true;
@@ -124,7 +126,8 @@ function handleClose() {
     isWaiting.value = false;
     isConfirmed.value = false;
     confirmedReference.value = '';
-    confirmedBookingId.value = 0;
+    confirmedPassUrl.value = '';
+    confirmedCancelUrl.value = '';
     paymentId.value = '';
     paymentError.value = '';
     bookingPayload.value = {
@@ -184,7 +187,8 @@ function handleClose() {
                 <BookingConfirmation
                     v-if="isConfirmed"
                     :booking-reference="confirmedReference"
-                    :booking-id="confirmedBookingId"
+                    :pass-url="confirmedPassUrl"
+                    :cancel-url="confirmedCancelUrl"
                     :event="event"
                     @close="handleClose"
                 />

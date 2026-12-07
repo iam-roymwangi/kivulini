@@ -73,7 +73,7 @@ test('store creates booking and returns 201 with booking reference', function ()
     $response = $this->postJson("/events/{$event->id}/bookings", validPayload(['quantity' => 3]));
 
     $response->assertStatus(201)
-        ->assertJsonStructure(['booking_reference', 'booking_id', 'payment_id']);
+        ->assertJsonStructure(['booking_reference', 'booking_id', 'payment_id', 'pass_url', 'cancel_url']);
 
     $this->assertDatabaseHas('bookings', [
         'contact_email' => 'jane@example.com',
@@ -158,7 +158,7 @@ test('downloadPass returns PDF file with correct content-disposition header', fu
         'payment_status' => 'paid',
     ]);
 
-    $response = $this->get("/bookings/{$booking->id}/pass");
+    $response = $this->get($booking->passUrl());
 
     $response->assertStatus(200)
         ->assertHeader('Content-Type', 'application/pdf')
@@ -211,6 +211,39 @@ test('downloadPass view shows the amount paid and M-Pesa receipt', function () {
         ->toContain('Admit 2');
 });
 
+test('pass and cancel links without a valid signature are rejected', function (string $action, string $url) {
+    $booking = Booking::factory()->create(['payment_status' => 'paid']);
+
+    $url = str_replace('{id}', (string) $booking->id, $url);
+    $signedForAnotherBooking = Booking::factory()->create(['payment_status' => 'paid']);
+
+    if ($url === 'tampered') {
+        $url = str_replace(
+            "/bookings/{$signedForAnotherBooking->id}/",
+            "/bookings/{$booking->id}/",
+            $action === 'get' ? $signedForAnotherBooking->passUrl() : $signedForAnotherBooking->cancelUrl(),
+        );
+    }
+
+    $response = $action === 'get' ? $this->get($url) : $this->postJson($url);
+
+    $response->assertForbidden();
+    expect($booking->fresh()->payment_status)->toBe('paid');
+})->with([
+    'unsigned pass' => ['get', '/bookings/{id}/pass'],
+    'pass signed for another booking' => ['get', 'tampered'],
+    'unsigned cancel' => ['post', '/bookings/{id}/cancel'],
+    'cancel signed for another booking' => ['post', 'tampered'],
+]);
+
+test('signed pass links work on any host the site is served from', function () {
+    $booking = Booking::factory()->create(['payment_status' => 'paid']);
+
+    $path = parse_url($booking->passUrl(), PHP_URL_PATH).'?'.parse_url($booking->passUrl(), PHP_URL_QUERY);
+
+    $this->get('https://www.kivuliniadventures.com'.$path)->assertOk();
+});
+
 // --- cancel() ---
 
 test('cancel updates payment_status to cancelled and releases booked slots if paid', function () {
@@ -226,7 +259,7 @@ test('cancel updates payment_status to cancelled and releases booked slots if pa
         'payment_status' => 'paid',
     ]);
 
-    $response = $this->postJson("/bookings/{$booking->id}/cancel");
+    $response = $this->postJson($booking->cancelUrl());
 
     $response->assertStatus(200)
         ->assertJson(['message' => 'Booking cancelled successfully.']);
@@ -248,7 +281,7 @@ test('cancel updates pending booking payment_status to cancelled and releases re
         'payment_status' => 'pending',
     ]);
 
-    $response = $this->postJson("/bookings/{$booking->id}/cancel");
+    $response = $this->postJson($booking->cancelUrl());
 
     $response->assertStatus(200);
     expect($booking->fresh()->payment_status)->toBe('cancelled');
@@ -268,7 +301,7 @@ test('cancel returns 422 if booking is already cancelled', function () {
         'payment_status' => 'cancelled',
     ]);
 
-    $response = $this->postJson("/bookings/{$booking->id}/cancel");
+    $response = $this->postJson($booking->cancelUrl());
 
     $response->assertStatus(422)
         ->assertJson(['message' => 'Booking is already cancelled.']);

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class Booking extends Model implements MpesaPayable
@@ -69,6 +70,25 @@ class Booking extends Model implements MpesaPayable
                 $booking->booking_reference = 'BK-'.strtoupper(Str::random(8));
             }
         });
+    }
+
+    /**
+     * Unguessable link to download this booking's trip pass.
+     *
+     * Signed against the path only (validated with signed:relative) so it keeps
+     * working across www/non-www and http/https variants of the site.
+     */
+    public function passUrl(): string
+    {
+        return url(URL::signedRoute('bookings.pass', $this, absolute: false));
+    }
+
+    /**
+     * Unguessable link the customer uses to cancel this booking.
+     */
+    public function cancelUrl(): string
+    {
+        return url(URL::signedRoute('bookings.cancel', $this, absolute: false));
     }
 
     public function event(): BelongsTo

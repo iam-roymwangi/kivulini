@@ -4,15 +4,14 @@ import type { PlatformEvent } from '@/types';
 
 const props = defineProps<{
     bookingReference: string;
-    bookingId: number;
+    passUrl: string;
+    cancelUrl: string;
     event: PlatformEvent;
 }>();
 
 const emit = defineEmits<{
     (e: 'close'): void;
 }>();
-
-const passUrl = `/bookings/${props.bookingId}/pass`;
 
 const formattedDate = new Date(props.event.start_date).toLocaleDateString('en-KE', {
     weekday: 'long',
@@ -34,7 +33,7 @@ async function handleCancelBooking() {
         const csrfMeta = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
         const csrf = csrfMeta?.content ?? '';
 
-        const res = await fetch(`/bookings/${props.bookingId}/cancel`, {
+        const res = await fetch(props.cancelUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

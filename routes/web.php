@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\MerchandiseController as AdminMerchandiseController;
 use App\Http\Controllers\Admin\MerchandiseOrderController as AdminMerchandiseOrderController;
+use App\Http\Controllers\Admin\NotificationSettingsController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
@@ -42,8 +43,12 @@ Route::get('/payments/{mpesaTransaction}', PaymentStatusController::class)
     ->middleware('throttle:mpesa-status')
     ->name('payments.status');
 Route::post('/events/{event}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
-Route::get('/bookings/{booking}/pass', [BookingController::class, 'downloadPass'])->name('bookings.pass');
+Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+    ->middleware('signed:relative')
+    ->name('bookings.cancel');
+Route::get('/bookings/{booking}/pass', [BookingController::class, 'downloadPass'])
+    ->middleware('signed:relative')
+    ->name('bookings.pass');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -57,6 +62,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Admin event bookings & customer follow-up
         Route::resource('bookings', AdminBookingController::class)->only(['index', 'show']);
         Route::patch('bookings/{booking}/follow-up', [AdminBookingController::class, 'updateFollowUp'])->name('bookings.follow-up');
+
+        // Notification email recipients
+        Route::get('notifications', [NotificationSettingsController::class, 'edit'])->name('notifications.edit');
+        Route::put('notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
+        Route::post('notifications/test', [NotificationSettingsController::class, 'sendTest'])
+            ->middleware('throttle:5,1')
+            ->name('notifications.test');
 
         // Admin merchandise management
         Route::resource('merchandise', AdminMerchandiseController::class);

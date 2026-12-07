@@ -11,7 +11,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    (e: 'initiated', payload: { reference: string; bookingId: number; paymentId: string }): void;
+    (e: 'initiated', payload: { reference: string; paymentId: string; passUrl: string; cancelUrl: string }): void;
     (e: 'back'): void;
 }>();
 
@@ -77,7 +77,8 @@ async function submit() {
         if (res.ok) {
             emit('initiated', {
                 reference: json.booking_reference,
-                bookingId: json.booking_id,
+                passUrl: json.pass_url,
+                cancelUrl: json.cancel_url,
                 paymentId: json.payment_id,
             });
         } else if (res.status === 422) {

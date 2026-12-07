@@ -84,6 +84,7 @@ class BookingController extends Controller
 
         return Inertia::render('admin/bookings/Show', [
             'booking' => $booking,
+            'passUrl' => $booking->payment_status === 'paid' ? $booking->passUrl() : null,
             'followUpStatuses' => Booking::FOLLOW_UP_STATUSES,
         ]);
     }
@@ -98,6 +99,8 @@ class BookingController extends Controller
             'followed_up_at' => $request->validated('follow_up_status') === 'new' ? null : now(),
         ]);
 
-        return back()->with('success', 'Follow-up saved.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Follow-up saved.']);
+
+        return back();
     }
 }

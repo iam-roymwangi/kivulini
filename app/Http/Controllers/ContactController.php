@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactRequest;
 use App\Mail\ContactMail;
+use App\Support\NotificationRecipients;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -27,11 +28,7 @@ class ContactController extends Controller
         $data = $request->validated();
 
         try {
-            $recipient = config('mail.contact_address')
-                ?: config('mail.from.address')
-                ?: 'info@kivuliniadventures.com';
-
-            Mail::to($recipient)->send(new ContactMail(
+            Mail::to(NotificationRecipients::all())->send(new ContactMail(
                 senderName: $data['name'],
                 senderEmail: $data['email'],
                 contactSubject: $data['subject'] ?? '',

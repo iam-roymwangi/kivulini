@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Contracts\MpesaPayable;
+use App\Events\PaymentCompleted;
 use App\Models\MpesaTransaction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -159,7 +160,14 @@ class CompleteMpesaPayment
 
             if ($payable instanceof MpesaPayable) {
                 if ($success) {
+                    $wasAlreadyPaid = $payable->isPaid();
+
                     $payable->markPaymentCompleted((string) $receiptNumber);
+
+                    // Dispatched after this transaction commits (ShouldDispatchAfterCommit).
+                    if (! $wasAlreadyPaid) {
+                        PaymentCompleted::dispatch($payable);
+                    }
                 } elseif (! $this->isTransientError($resultCode)) {
                     // Transient Safaricom errors (GV50113, 9999) leave the payable in
                     // "pending" so the customer can retry without losing their slot or

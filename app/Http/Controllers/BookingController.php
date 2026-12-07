@@ -54,6 +54,8 @@ class BookingController extends Controller
             [
                 'booking_reference' => $booking->booking_reference,
                 'booking_id' => $booking->id,
+                'pass_url' => $booking->passUrl(),
+                'cancel_url' => $booking->cancelUrl(),
                 'payment_id' => $transaction->uuid,
                 'payment_status' => $transaction->status,
                 'message' => 'Check your phone and enter your M-Pesa PIN to complete payment.',

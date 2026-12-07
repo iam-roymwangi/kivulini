@@ -76,6 +76,7 @@ interface Booking {
 
 const props = defineProps<{
     booking: Booking;
+    passUrl: string | null;
     followUpStatuses: FollowUpStatus[];
 }>();
 
@@ -160,8 +161,8 @@ function formatDateTime(iso: string): string {
                 </div>
             </div>
             <a
-                v-if="booking.payment_status === 'paid'"
-                :href="`/bookings/${booking.id}/pass`"
+                v-if="passUrl"
+                :href="passUrl"
                 class="inline-flex items-center gap-2 self-start rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-amber-400 hover:text-amber-500 sm:self-auto"
             >
                 <Download class="h-4 w-4" /> Download pass
